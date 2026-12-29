@@ -118,6 +118,7 @@ textarea{min-height:64px;resize:vertical}
    <div id="dynamicFields"></div>
    <button class="btn" onclick="generatePDF()">Generate PDF</button>
    <p class="small">In the print window choose “Save as PDF”, paper size Letter, margins None. Everything is saved automatically on this device.</p>
+   <p><button class="btn2" style="width:100%;padding:13px" onclick="exportWord()">Download Word (editable)</button></p>
    <div class="row"><button class="btn2" onclick="copyLast()">Copy last report</button>
    <button class="btn2" onclick="clearFields()">Clear comments</button></div>
   </div>
@@ -167,7 +168,7 @@ textarea{min-height:64px;resize:vertical}
     4. Tap <b>Generate PDF</b> and save/share the PDF.</p>
     <p class="small">Tip: last month's entries stay saved, so each month you only edit what changed.</p></div>
    <div class="card"><h2>Saving the PDF</h2>
-    <p>Tap <b>Generate PDF</b> — a clean 2-page Letter PDF downloads directly, exactly as previewed. No print dialog, no timestamps. Then share it to WhatsApp or email from your downloads.</p></div>
+    <p>Tap <b>Generate PDF</b> for a final copy, or <b>Download Word (editable)</b> if the receiver needs to edit it in Microsoft Word / Google Docs.</p><p>Tap <b>Generate PDF</b> — a clean 2-page Letter PDF downloads directly, exactly as previewed. No print dialog, no timestamps. Then share it to WhatsApp or email from your downloads.</p></div>
    <div class="card"><h2>Where your data is stored</h2>
     <p>Everything — students, branding, sections and your report entries — is stored <b>on this device, in this browser</b>. There is no account and nothing is sent to a server, so student comments stay private. Entries save automatically; closing the tab loses nothing.</p>
     <p class="small">Because data lives on the device: switching phones or clearing browser data starts fresh. Use Settings → Export settings to back up, and Import settings on the new device to restore.</p></div>
@@ -335,6 +336,34 @@ function fitPreview(){
  });
 }
 window.addEventListener('resize',fitPreview);
+
+function exportWord(){
+ const s=cfg.students[vals.student||0]||{name:'Student'};
+ const teal=cfg.teal;
+ const fields=p=>{let out='',last='';
+  cfg.fields.filter(f=>f.page==p).forEach(f=>{
+   if(f.section!==last){out+='<h2 style="color:#0b6e7a;border-bottom:1px solid #bcdcdc;padding-bottom:4px">'+esc(f.section).toUpperCase()+'</h2>';last=f.section;}
+   out+='<p style="font-weight:bold;margin:12px 0 4px">'+esc(f.label)+'</p><table width="100%"><tr><td style="border:1px solid #bcdcdc;padding:9px">'+esc(vals[f.id]||'').replace(/\n/g,'<br>')+'</td></tr></table>';});
+  return out;};
+ const hdr='<img src="'+cfg.header+'" width="700">';
+ const ftr='<img src="'+cfg.footer+'" width="700">'+(cfg.poweredBy?'<p style="text-align:center;color:#b8912a;font-size:10px">'+esc(cfg.poweredBy)+'</p>':'');
+ const html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>'+esc(s.name)+' Report</title></head><body style="font-family:Calibri,Arial,sans-serif">'
+ +hdr
+ +'<h1 style="text-align:center;color:#0b6e7a">STUDENT\'S MONTHLY REPORT</h1><p style="text-align:center"><i>For the month of '+esc(vals.month)+'</i></p>'
+ +'<table width="100%" cellpadding="7" cellspacing="0"><tr><td style="border:1px solid #bcdcdc;background:#e6f3f3"><b>Student\'s Name</b></td><td style="border:1px solid #bcdcdc">'+esc(s.name)+'</td><td style="border:1px solid #bcdcdc;background:#e6f3f3"><b>Subject</b></td><td style="border:1px solid #bcdcdc">'+esc(vals.subject)+'</td></tr>'
+ +'<tr><td style="border:1px solid #bcdcdc;background:#e6f3f3"><b>Student\'s Class</b></td><td style="border:1px solid #bcdcdc">'+esc(vals.cls)+'</td><td style="border:1px solid #bcdcdc;background:#e6f3f3"><b>Tutor</b></td><td style="border:1px solid #bcdcdc">'+esc(vals.tutor)+'</td></tr></table>'
+ +'<p style="text-align:right">Date: '+dateLong()+'</p>'
+ +fields(1)
+ +'<br clear="all" style="page-break-before:always">'
+ +hdr+fields(2)
+ +'<p>&nbsp;</p><table width="80%"><tr><td width="160"><b>Endorsed by:</b></td><td style="border-bottom:1px solid #888">'+esc(cfg.endorser)+'</td></tr>'
+ +'<tr><td><b>Signature:</b></td><td style="border-bottom:1px solid #888"><img src="'+cfg.sig+'" height="36"></td></tr>'
+ +'<tr><td><b>Date:</b></td><td style="border-bottom:1px solid #888">'+dateShort()+'</td></tr></table>'
+ +'<p>&nbsp;</p>'+ftr+'</body></html>';
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob(['\ufeff'+html],{type:'application/msword'}));
+ a.download=s.name+' - '+vals.month+' Report.doc';a.click();
+}
 function clearFields(){cfg.fields.forEach(f=>vals[f.id]="");save();renderFields();renderPreview();}
 function copyLast(){alert("Your last entries are already kept — pick the student, change the month, and edit only what changed.");}
 function exportCfg(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(cfg,null,2)],{type:"application/json"}));
