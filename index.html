@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAMIN Report Generator</title>
+<style>
+:root{--teal:#179f9b;--teal-d:#0b6e7a;--orange:#f26522;--ink:#222;--mut:#667;--line:#d7e6e6;--bg:#f4f8f8}
+*{box-sizing:border-box}body{margin:0;font-family:Calibri,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header.app{background:var(--teal);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+header.app h1{margin:0;font-size:20px;letter-spacing:.4px}header.app p{margin:2px 0 0;font-size:13px;opacity:.92}
+.tabs{display:flex;gap:8px}.tabs button{background:#ffffff26;color:#fff;border:1px solid #ffffff55;padding:8px 14px;border-radius:999px;cursor:pointer;font-weight:700}
+.tabs button.on{background:#fff;color:var(--teal-d)}
+main{display:grid;grid-template-columns:minmax(320px,460px) 1fr;gap:16px;padding:16px;max-width:1400px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 12px;font-size:15px;color:var(--teal-d);text-transform:uppercase;letter-spacing:.6px}
+label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit;background:#fff}
+textarea{min-height:64px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{background:var(--orange);color:#fff;border:0;border-radius:11px;padding:14px;font-weight:800;font-size:16px;width:100%;cursor:pointer}
+.btn2{background:#fff;color:var(--teal-d);border:1px solid var(--teal);border-radius:9px;padding:9px 12px;font-weight:700;cursor:pointer}
+.small{font-size:12px;color:var(--mut)}
+.fieldrow{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px}
+.fieldrow .row{grid-template-columns:1fr 110px}
+.mini{display:flex;gap:6px;margin-top:8px}.mini button{flex:1;padding:7px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:700}
+.hidden{display:none}
+/* preview / print pages */
+.pages{display:flex;flex-direction:column;gap:18px;align-items:center}
+.page{position:relative;width:min(816px,100%);aspect-ratio:8.5/11;background:#fff;box-shadow:0 4px 24px #0002;padding:118px 54px 92px;overflow:hidden}
+.page .hdr{position:absolute;top:22px;left:54px;right:54px}.page .hdr img,.page .ftr img{width:100%;display:block}
+.page .ftr{position:absolute;bottom:22px;left:54px;right:54px}
+.page .wm{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:300px;opacity:.55;pointer-events:none}
+.page h3{text-align:center;color:var(--teal-d);margin:0;font-size:21px;letter-spacing:.5px}
+.page .sub{text-align:center;font-style:italic;margin:3px 0 14px}
+.page table{width:100%;border-collapse:collapse;font-size:14px}
+.page td{border:1px solid #bcdcdc;padding:7px 9px}.page td.k{background:#e6f3f3;font-weight:700;color:var(--teal-d);width:19%}
+.page .date{text-align:right;font-size:13px;margin:6px 0 4px}
+.page h4{color:var(--teal-d);border-bottom:1px solid #bcdcdc;padding-bottom:5px;margin:18px 0 10px;letter-spacing:.5px}
+.page .fl{font-weight:700;margin:12px 0 5px;font-size:15px}
+.page .box{border:1px solid #bcdcdc;padding:9px 11px;font-size:14.5px;white-space:pre-wrap;min-height:38px;background:#ffffffb8}
+.endorse{margin:34px 40px 0 90px;font-size:15px}
+.endorse div{display:flex;gap:16px;align-items:flex-end;margin-bottom:14px}
+.endorse b{width:110px}.endorse span{flex:1;border-bottom:1px solid #888;padding-bottom:3px}
+.endorse img{height:34px;display:block}
+@media print{
+ body{background:#fff}header.app,.noprint{display:none!important}
+ main{display:block;padding:0}.pages{gap:0}
+ .page{box-shadow:none;width:8.5in;height:11in;page-break-after:always;padding:1.32in .62in 1.05in}
+ .page .hdr{top:.25in;left:.62in;right:.62in}.page .ftr{bottom:.25in;left:.62in;right:.62in}
+ @page{size:Letter;margin:0}
+}
+</style></head><body>
+<header class="app noprint">
+ <div><h1 id="appTitle">SAMIN INNOVATIVE HOME TUTORS</h1><p>Monthly Report Generator — fill, preview, download PDF</p></div>
+ <div class="tabs">
+  <button id="tabReport" class="on" onclick="showTab('report')">Report</button>
+  <button id="tabStudents" onclick="showTab('students')">Students</button>
+  <button id="tabSettings" onclick="showTab('settings')">Settings</button>
+ </div>
+</header>
+<main>
+ <section class="noprint">
+  <div id="pane-report">
+   <div class="card"><h2>1 · Student</h2>
+    <label>Student</label><select id="studentSel" onchange="pickStudent()"></select>
+    <div class="row"><div><label>Class</label><input id="fClass"></div>
+    <div><label>Subject</label><input id="fSubject"></div></div>
+    <div class="row"><div><label>Month</label><input id="fMonth"></div>
+    <div><label>Date</label><input id="fDate" type="date"></div></div>
+    <label>Tutor</label><input id="fTutor">
+   </div>
+   <div id="dynamicFields"></div>
+   <button class="btn" onclick="window.print()">Generate PDF</button>
+   <p class="small">In the print window choose “Save as PDF”, paper size Letter, margins None. Everything is saved automatically on this device.</p>
+   <div class="row"><button class="btn2" onclick="copyLast()">Copy last report</button>
+   <button class="btn2" onclick="clearFields()">Clear comments</button></div>
+  </div>
+  <div id="pane-students" class="hidden">
+   <div class="card"><h2>Students</h2><div id="studentList"></div>
+    <label>Name</label><input id="nsName"><div class="row">
+    <div><label>Class</label><input id="nsClass"></div>
+    <div><label>Subject</label><input id="nsSubject" value="Mathematics"></div></div>
+    <p><button class="btn2" onclick="addStudent()">+ Add student</button></p>
+   </div>
+  </div>
+  <div id="pane-settings" class="hidden">
+   <div class="card"><h2>Branding &amp; defaults</h2>
+    <label>Organisation name</label><input id="sOrg">
+    <label>Tagline</label><input id="sTag">
+    <label>Email</label><input id="sEmail">
+    <label>Phone numbers</label><input id="sPhones">
+    <div class="row"><div><label>Main colour</label><input id="sTeal" type="color"></div>
+    <div><label>Accent colour</label><input id="sOrange" type="color"></div></div>
+    <label>Default tutor</label><input id="sTutor">
+    <label>Endorsed by</label><input id="sEndorser">
+    <label>Header image</label><input id="sHeader" type="file" accept="image/*">
+    <label>Footer image</label><input id="sFooter" type="file" accept="image/*">
+    <label>Signature image</label><input id="sSig" type="file" accept="image/*">
+    <label>Watermark image</label><input id="sWm" type="file" accept="image/*">
+    <p class="small">Leave images empty to keep the SAMIN branding. Uploading replaces it everywhere.</p>
+   </div>
+   <div class="card"><h2>Report sections &amp; fields</h2>
+    <p class="small">Rename, reorder, add or remove anything — the form and PDF rebuild instantly.</p>
+    <div id="fieldEditor"></div>
+    <button class="btn2" onclick="addField()">+ Add field</button>
+   </div>
+   <div class="card"><h2>Backup</h2>
+    <div class="row"><button class="btn2" onclick="exportCfg()">Export settings</button>
+    <label class="btn2" style="text-align:center;margin:0">Import settings<input id="importFile" type="file" accept=".json" class="hidden"></label></div>
+    <p><button class="btn2" onclick="resetAll()">Reset to SAMIN defaults</button></p>
+   </div>
+  </div>
+ </section>
+ <section class="pages" id="preview"></section>
+</main>
+<script>
+const DEFAULTS={
+ org:"SAMIN INNOVATIVE HOME TUTORS",tag:"...Flexible Learning for a flexible World",
+ email:"saminhometutors@yahoo.com",phones:"07059655382, 08128677560",
+ teal:"#179f9b",orange:"#f26522",tutor:"Mrs Sarah A",endorser:"Mr. Yahaya",
+ header:"assets/header.png",footer:"assets/footer.png",sig:"assets/signature.png",wm:"assets/watermark.png",
+ students:[
+  {name:"Aviela Gyeke Lartey",cls:"Year 11",subject:"Mathematics"},
+  {name:"Elizabeth Arisco",cls:"Grade 4",subject:"Mathematics"},
+  {name:"Ezinne Omagba",cls:"Year 2",subject:"Mathematics"},
+  {name:"Jeromeh Owusu",cls:"Grade 9",subject:"Mathematics"},
+  {name:"Kasie Nnaji",cls:"Year 2",subject:"Mathematics"},
+  {name:"Renee Poku",cls:"Year 9",subject:"Mathematics"},
+  {name:"Vanessa Awotwe",cls:"Year 7",subject:"Mathematics"}],
+ fields:[
+  {id:"topics",section:"Academic Assessment",label:"Topics Taught",page:1},
+  {id:"mode",section:"Academic Assessment",label:"Mode of Assessment",page:1},
+  {id:"understood",section:"Academic Assessment",label:"Topics Fully Understood by Student",page:1},
+  {id:"relearn",section:"Academic Assessment",label:"Topics That Need to Be Re-learnt",page:1},
+  {id:"acadComment",section:"Academic Assessment",label:"Teacher's Overall Comment(s) on Student Academic Assessment",page:1},
+  {id:"behaviour",section:"Behavioural Assessment",label:"Student's Behaviour During Class",page:2},
+  {id:"homework",section:"Behavioural Assessment",label:"Student's Behaviour Towards Homework / Assignment",page:2},
+  {id:"behComment",section:"Behavioural Assessment",label:"Teacher's Overall Comment(s) on Student Behavioural Assessment",page:2}]
+};
+let cfg=JSON.parse(localStorage.getItem("saminCfg")||"null")||structuredClone(DEFAULTS);
+let vals=JSON.parse(localStorage.getItem("saminVals")||"{}");
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function save(){localStorage.setItem("saminCfg",JSON.stringify(cfg));localStorage.setItem("saminVals",JSON.stringify(vals));}
+function showTab(t){["report","students","settings"].forEach(x=>{$("pane-"+x).classList.toggle("hidden",x!==t);$("tab"+x[0].toUpperCase()+x.slice(1)).classList.toggle("on",x===t);});}
+function monthNow(){return new Date().toLocaleString("en-GB",{month:"long",year:"numeric"});}
+function init(){
+ $("appTitle").textContent=cfg.org;
+ document.documentElement.style.setProperty("--teal",cfg.teal);
+ document.documentElement.style.setProperty("--orange",cfg.orange);
+ $("studentSel").innerHTML=cfg.students.map((s,i)=>`<option value="${i}">${esc(s.name)}</option>`).join("");
+ if(!vals.month)vals={month:monthNow(),date:new Date().toISOString().slice(0,10),tutor:cfg.tutor,student:0,...vals};
+ $("fMonth").value=vals.month;$("fDate").value=vals.date;$("fTutor").value=vals.tutor;
+ $("studentSel").value=vals.student||0;pickStudent(true);
+ renderFields();renderStudents();renderSettings();renderPreview();
+}
+function pickStudent(keep){
+ const s=cfg.students[+$("studentSel").value]||{};
+ vals.student=+$("studentSel").value;
+ if(!keep||!vals.cls){vals.cls=s.cls||"";vals.subject=s.subject||"";}
+ $("fClass").value=vals.cls;$("fSubject").value=vals.subject;save();renderPreview();
+}
+function renderFields(){
+ const secs=[...new Set(cfg.fields.map(f=>f.section))];
+ $("dynamicFields").innerHTML=secs.map((sec,i)=>`<div class="card"><h2>${i+2} · ${esc(sec)}</h2>`+
+  cfg.fields.filter(f=>f.section===sec).map(f=>`<label>${esc(f.label)}</label><textarea data-fid="${f.id}" oninput="vals['${f.id}']=this.value;save();renderPreview()">${esc(vals[f.id]||"")}</textarea>`).join("")+"</div>").join("");
+}
+function renderStudents(){
+ $("studentList").innerHTML=cfg.students.map((s,i)=>`<div class="fieldrow"><b>${esc(s.name)}</b><div class="small">${esc(s.cls)} · ${esc(s.subject)}</div>
+ <div class="mini"><button onclick="editStudent(${i})">Edit</button><button onclick="delStudent(${i})">Delete</button></div></div>`).join("");
+}
+function addStudent(){const n=$("nsName").value.trim();if(!n)return alert("Enter a name");
+ cfg.students.push({name:n,cls:$("nsClass").value,subject:$("nsSubject").value});$("nsName").value="";save();init();}
+function editStudent(i){const s=cfg.students[i];const n=prompt("Name",s.name);if(n===null)return;
+ s.name=n;s.cls=prompt("Class",s.cls)??s.cls;s.subject=prompt("Subject",s.subject)??s.subject;save();init();}
+function delStudent(i){if(confirm("Delete "+cfg.students[i].name+"?")){cfg.students.splice(i,1);vals.student=0;save();init();}}
+function renderSettings(){
+ $("sOrg").value=cfg.org;$("sTag").value=cfg.tag;$("sEmail").value=cfg.email;$("sPhones").value=cfg.phones;
+ $("sTeal").value=cfg.teal;$("sOrange").value=cfg.orange;$("sTutor").value=cfg.tutor;$("sEndorser").value=cfg.endorser;
+ $("fieldEditor").innerHTML=cfg.fields.map((f,i)=>`<div class="fieldrow">
+  <label>Field label</label><input value="${esc(f.label)}" onchange="cfg.fields[${i}].label=this.value;save();renderFields();renderPreview()">
+  <div class="row"><div><label>Section</label><input value="${esc(f.section)}" onchange="cfg.fields[${i}].section=this.value;save();renderFields();renderPreview()"></div>
+  <div><label>Page</label><select onchange="cfg.fields[${i}].page=+this.value;save();renderPreview()">
+   <option value="1" ${f.page==1?"selected":""}>Page 1</option><option value="2" ${f.page==2?"selected":""}>Page 2</option></select></div></div>
+  <div class="mini"><button onclick="moveField(${i},-1)">↑ Up</button><button onclick="moveField(${i},1)">↓ Down</button><button onclick="delField(${i})">Delete</button></div></div>`).join("");
+}
+function addField(){cfg.fields.push({id:"f"+Date.now(),section:"Academic Assessment",label:"New Field",page:1});save();renderFields();renderSettings();renderPreview();}
+function delField(i){if(confirm("Delete this field?")){cfg.fields.splice(i,1);save();renderFields();renderSettings();renderPreview();}}
+function moveField(i,d){const j=i+d;if(j<0||j>=cfg.fields.length)return;[cfg.fields[i],cfg.fields[j]]=[cfg.fields[j],cfg.fields[i]];save();renderFields();renderSettings();renderPreview();}
+function dateLong(){const d=new Date($("fDate").value||Date.now());const n=d.getDate();
+ return n+(["th","st","nd","rd"][(n%100>10&&n%100<14)?0:Math.min(n%10,4)]||"th")+" "+d.toLocaleString("en-GB",{month:"long",year:"numeric"});}
+function dateShort(){const d=new Date($("fDate").value||Date.now());
+ return String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0")+"."+d.getFullYear();}
+function pageFields(p){
+ let out="",last="";
+ cfg.fields.filter(f=>f.page==p).forEach(f=>{
+  if(f.section!==last){out+=`<h4>${esc(f.section).toUpperCase()}</h4>`;last=f.section;}
+  out+=`<div class="fl">${esc(f.label)}</div><div class="box">${esc(vals[f.id]||"")}</div>`;});
+ return out;
+}
+function renderPreview(){
+ const s=cfg.students[vals.student||0]||{name:""};
+ const hdr=`<div class="hdr"><img src="${cfg.header}"></div><img class="wm" src="${cfg.wm}">`;
+ const ftr=`<div class="ftr"><img src="${cfg.footer}"></div>`;
+ $("preview").innerHTML=`
+ <div class="page">${hdr}
+  <h3>STUDENT'S MONTHLY REPORT</h3><div class="sub">For the month of ${esc(vals.month)}</div>
+  <table><tr><td class="k">Student's Name</td><td>${esc(s.name)}</td><td class="k">Subject</td><td>${esc(vals.subject)}</td></tr>
+  <tr><td class="k">Student's Class</td><td>${esc(vals.cls)}</td><td class="k">Tutor</td><td>${esc(vals.tutor)}</td></tr></table>
+  <div class="date">Date: ${dateLong()}</div>${pageFields(1)}${ftr}</div>
+ <div class="page">${hdr}${pageFields(2)}
+  <div class="endorse">
+   <div><b>Endorsed by:</b><span>${esc(cfg.endorser)}</span></div>
+   <div><b>Signature:</b><span><img src="${cfg.sig}"></span></div>
+   <div><b>Date:</b><span>${dateShort()}</span></div>
+  </div>${ftr}</div>`;
+ document.title=(s.name||"Student")+" - "+vals.month+" Report";
+}
+function clearFields(){cfg.fields.forEach(f=>vals[f.id]="");save();renderFields();renderPreview();}
+function copyLast(){alert("Your last entries are already kept — pick the student, change the month, and edit only what changed.");}
+function exportCfg(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(cfg,null,2)],{type:"application/json"}));
+ a.download="samin-report-settings.json";a.click();}
+function resetAll(){if(confirm("Reset branding, students and fields to SAMIN defaults?")){cfg=structuredClone(DEFAULTS);save();init();}}
+["fClass","fSubject","fMonth","fDate","fTutor"].forEach(id=>$(id).addEventListener("input",e=>{
+ vals[{fClass:"cls",fSubject:"subject",fMonth:"month",fDate:"date",fTutor:"tutor"}[id]]=e.target.value;save();renderPreview();}));
+[["sOrg","org"],["sTag","tag"],["sEmail","email"],["sPhones","phones"],["sTeal","teal"],["sOrange","orange"],["sTutor","tutor"],["sEndorser","endorser"]]
+ .forEach(([id,key])=>$(id).addEventListener("input",e=>{cfg[key]=e.target.value;save();init();}));
+[["sHeader","header"],["sFooter","footer"],["sSig","sig"],["sWm","wm"]].forEach(([id,key])=>{
+ $(id).addEventListener("change",e=>{const file=e.target.files[0];if(!file)return;
+  const r=new FileReader();r.onload=()=>{cfg[key]=r.result;save();renderPreview();};r.readAsDataURL(file);});});
+$("importFile").addEventListener("change",e=>{const file=e.target.files[0];if(!file)return;
+ file.text().then(t=>{cfg=JSON.parse(t);save();init();alert("Settings imported.");});});
+init();
+</script></body></html>
