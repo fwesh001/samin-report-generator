@@ -46,8 +46,12 @@ textarea{min-height:64px;resize:vertical}
 .endorse div{display:flex;gap:16px;align-items:flex-end;margin-bottom:14px}
 .endorse b{width:110px}.endorse span{flex:1;border-bottom:1px solid #888;padding-bottom:3px}
 .endorse img{height:34px;display:block}
-.page .powered{position:absolute;bottom:5px;left:0;right:0;text-align:center;font-size:10.5px;color:#8aa}
-.page .powered a{color:#8aa;text-decoration:none}
+.page .powered{position:absolute;bottom:7px;left:0;right:0;text-align:center}
+.page .powered a{display:inline-block;text-decoration:none;font-size:10.5px;letter-spacing:.6px;color:#7a5a12;
+ background:linear-gradient(135deg,#fff8e1,#f7e08b 45%,#e9c44a 70%,#fff3c4);
+ border:1px solid #c9a227;border-radius:999px;padding:3px 14px 4px;
+ box-shadow:0 1px 4px rgba(160,120,20,.35)}
+.page .powered b{color:#5c430a;letter-spacing:1.2px}
 
 @media(max-width:900px){
  main{padding:10px;gap:10px}
@@ -271,7 +275,7 @@ function pageFields(p){
 function renderPreview(){
  const s=cfg.students[vals.student||0]||{name:""};
  const hdr=`<div class="hdr"><img src="${cfg.header}"></div><img class="wm" src="${cfg.wm}">`;
- const ftr=`<div class="ftr"><img src="${cfg.footer}"></div>`+(cfg.poweredBy?`<div class="powered"><a href="${esc(cfg.poweredUrl||'#')}">${esc(cfg.poweredBy)}</a></div>`:"");
+ const ftr=`<div class="ftr"><img src="${cfg.footer}"></div>`+(cfg.poweredBy?`<div class="powered"><a href="${esc(cfg.poweredUrl||'#')}">✦ ${esc(cfg.poweredBy).replace('ZCODE Studio','<b>ZCODE Studio</b>')} ✦</a></div>`:"");
  $("preview").innerHTML=`
  <div class="page">${hdr}
   <h3>STUDENT'S MONTHLY REPORT</h3><div class="sub">For the month of ${esc(vals.month)}</div>
