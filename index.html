@@ -2,6 +2,10 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SAMIN Report Generator</title>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#179f9b">
 <style>
 :root{--teal:#179f9b;--teal-d:#0b6e7a;--orange:#f26522;--ink:#222;--mut:#667;--line:#d7e6e6;--bg:#f4f8f8}
 *{box-sizing:border-box}body{margin:0;font-family:Calibri,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
@@ -71,6 +75,7 @@ textarea{min-height:64px;resize:vertical}
   <button id="tabReport" class="on" onclick="showTab('report')">Report</button>
   <button id="tabStudents" onclick="showTab('students')">Students</button>
   <button id="tabSettings" onclick="showTab('settings')">Settings</button>
+  <button id="tabHelp" onclick="showTab('help')">Help</button>
  </div>
 </header>
 <main>
@@ -125,6 +130,32 @@ textarea{min-height:64px;resize:vertical}
     <p><button class="btn2" onclick="resetAll()">Reset to SAMIN defaults</button></p>
    </div>
   </div>
+
+  <div id="pane-help" class="hidden">
+   <div class="card"><h2>How to make a report</h2>
+    <p>1. Pick the student — class and subject fill in automatically.<br>
+    2. Check the month and date (today's date is filled for you).<br>
+    3. Fill the Academic and Behaviour boxes. The preview updates as you type.<br>
+    4. Tap <b>Generate PDF</b> and save/share the PDF.</p>
+    <p class="small">Tip: last month's entries stay saved, so each month you only edit what changed.</p></div>
+   <div class="card"><h2>Saving the PDF</h2>
+    <p><b>On phone:</b> tap Generate PDF → choose "Save as PDF" / Print → save or share to WhatsApp.<br>
+    <b>On computer:</b> choose "Save as PDF", paper size <b>Letter</b>, margins <b>None</b>, and turn off "Headers and footers" if shown.</p></div>
+   <div class="card"><h2>Where your data is stored</h2>
+    <p>Everything — students, branding, sections and your report entries — is stored <b>on this device, in this browser</b>. There is no account and nothing is sent to a server, so student comments stay private. Entries save automatically; closing the tab loses nothing.</p>
+    <p class="small">Because data lives on the device: switching phones or clearing browser data starts fresh. Use Settings → Export settings to back up, and Import settings on the new device to restore.</p></div>
+   <div class="card"><h2>Customising</h2>
+    <p><b>Students tab:</b> add, edit or delete students.<br>
+    <b>Settings:</b> change organisation name, contacts, colours, tutor, endorser, and upload new header/footer/signature/watermark images.<br>
+    <b>Sections &amp; fields:</b> rename, reorder, move between page 1 and 2, add or delete report fields — the form and PDF update instantly.</p></div>
+   <div class="card"><h2>Install as an app</h2>
+    <p>On Android Chrome: menu (⋮) → <b>Install app / Add to Home screen</b>. On iPhone Safari: Share → <b>Add to Home Screen</b>. It then opens like an app and works offline after the first load.</p></div>
+   <div class="card"><h2>If something looks wrong</h2>
+    <p>• PDF has extra blank pages → set margins to None and paper to Letter.<br>
+    • A student is missing → add them in the Students tab.<br>
+    • Branding changed → update it once in Settings; every future report uses the new one.<br>
+    • Lost your settings → Import your exported backup file, or Reset to SAMIN defaults in Settings.</p></div>
+  </div>
  </section>
  <section class="pages" id="preview"></section>
 </main>
@@ -157,7 +188,7 @@ let vals=JSON.parse(localStorage.getItem("saminVals")||"{}");
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function save(){localStorage.setItem("saminCfg",JSON.stringify(cfg));localStorage.setItem("saminVals",JSON.stringify(vals));}
-function showTab(t){["report","students","settings"].forEach(x=>{$("pane-"+x).classList.toggle("hidden",x!==t);$("tab"+x[0].toUpperCase()+x.slice(1)).classList.toggle("on",x===t);});}
+function showTab(t){["report","students","settings","help"].forEach(x=>{$("pane-"+x).classList.toggle("hidden",x!==t);$("tab"+x[0].toUpperCase()+x.slice(1)).classList.toggle("on",x===t);});}
 function monthNow(){return new Date().toLocaleString("en-GB",{month:"long",year:"numeric"});}
 function init(){
  $("appTitle").textContent=cfg.org;
@@ -246,4 +277,5 @@ function resetAll(){if(confirm("Reset branding, students and fields to SAMIN def
 $("importFile").addEventListener("change",e=>{const file=e.target.files[0];if(!file)return;
  file.text().then(t=>{cfg=JSON.parse(t);save();init();alert("Settings imported.");});});
 init();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
