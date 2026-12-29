@@ -33,16 +33,16 @@ textarea{min-height:64px;resize:vertical}
 .page{position:relative;width:min(816px,100%);aspect-ratio:8.5/11;background:#fff;box-shadow:0 4px 24px #0002;padding:168px 54px 104px;overflow:hidden}
 .page .hdr{position:absolute;top:22px;left:54px;right:54px}.page .hdr img,.page .ftr img{width:100%;display:block}
 .page .ftr{position:absolute;bottom:22px;left:54px;right:54px}
-.page .wm{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:300px;opacity:.55;pointer-events:none}
+.page .wm{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);width:260px;opacity:.38;pointer-events:none}
 .page h3{text-align:center;color:var(--teal-d);margin:0;font-size:21px;letter-spacing:.5px}
 .page .sub{text-align:center;font-style:italic;margin:3px 0 14px}
 .page table{width:100%;border-collapse:collapse;font-size:14px}
 .page td{border:1px solid #bcdcdc;padding:7px 9px}.page td.k{background:#e6f3f3;font-weight:700;color:var(--teal-d);width:19%}
 .page .date{text-align:right;font-size:13px;margin:6px 0 4px}
-.page h4{color:var(--teal-d);border-bottom:1px solid #bcdcdc;padding-bottom:5px;margin:18px 0 10px;letter-spacing:.5px}
-.page .fl{font-weight:700;margin:12px 0 5px;font-size:15px}
-.page .box{border:1px solid #bcdcdc;padding:9px 11px;font-size:14.5px;white-space:pre-wrap;min-height:38px;background:#ffffffb8}
-.endorse{margin:34px 40px 0 90px;font-size:15px}
+.page h4{color:var(--teal-d);border-bottom:1px solid #bcdcdc;padding-bottom:5px;margin:14px 0 8px;letter-spacing:.5px}
+.page .fl{font-weight:700;margin:10px 0 4px;font-size:15px}
+.page .box{border:1px solid #bcdcdc;padding:8px 11px;font-size:14.5px;white-space:pre-wrap;min-height:34px;background:#ffffffb8}
+.endorse{margin:26px 40px 0 90px;font-size:15px}
 .endorse div{display:flex;gap:16px;align-items:flex-end;margin-bottom:14px}
 .endorse b{width:110px}.endorse span{flex:1;border-bottom:1px solid #888;padding-bottom:3px}
 .endorse img{height:34px;display:block}
@@ -79,6 +79,11 @@ textarea{min-height:64px;resize:vertical}
  body.preview-mode main>section:first-child{display:none}
  body:not(.preview-mode) .pages{display:none}
 }
+
+.capture{position:fixed;left:-10000px;top:0;width:816px;background:#fff}
+.capture .page{width:816px;height:1056px;aspect-ratio:auto;padding:168px 54px 104px;box-shadow:none}
+.capture .page .hdr{top:22px;left:54px;right:54px}.capture .page .ftr{bottom:26px;left:54px;right:54px}
+.capture .page .powered{bottom:8px}
 @media print{
  body{background:#fff}header.app,.noprint{display:none!important}
  main{display:block;padding:0}.pages{gap:0}
@@ -296,18 +301,20 @@ async function generatePDF(){
  btns.forEach(b=>b.textContent='Generating…');
  try{
   if(!window.html2canvas||!window.jspdf)throw new Error('libs');
-  const wasPreview=document.body.classList.contains('preview-mode');
-  document.body.classList.add('preview-mode');
-  const pages=document.querySelectorAll('.page');
+  const cap=document.createElement('div');cap.className='capture';
+  document.querySelectorAll('.page').forEach(pg=>cap.appendChild(pg.cloneNode(true)));
+  document.body.appendChild(cap);
+  await new Promise(r=>setTimeout(r,350));
+  const pages=cap.querySelectorAll('.page');
   const {jsPDF}=window.jspdf;
   const pdf=new jsPDF({unit:'in',format:'letter',orientation:'portrait'});
   for(let i=0;i<pages.length;i++){
-   const canvas=await html2canvas(pages[i],{scale:2,useCORS:true,backgroundColor:'#ffffff'});
+   const canvas=await html2canvas(pages[i],{scale:2,useCORS:true,backgroundColor:'#ffffff',width:816,height:1056,windowWidth:1200});
    if(i>0)pdf.addPage('letter','portrait');
    pdf.addImage(canvas.toDataURL('image/jpeg',0.92),'JPEG',0,0,8.5,11);
-   if(cfg.poweredBy&&cfg.poweredUrl)pdf.link(2.75,10.72,3,0.22,{url:cfg.poweredUrl});
+   if(cfg.poweredBy&&cfg.poweredUrl)pdf.link(2.6,10.68,3.3,0.26,{url:cfg.poweredUrl});
   }
-  if(!wasPreview&&window.innerWidth<=900)document.body.classList.remove('preview-mode');
+  cap.remove();
   const s=cfg.students[vals.student||0]||{name:'Student'};
   pdf.save(s.name+' - '+vals.month+' Report.pdf');
  }catch(e){window.print();}
