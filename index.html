@@ -30,7 +30,7 @@ textarea{min-height:64px;resize:vertical}
 .hidden{display:none}
 /* preview / print pages */
 .pages{display:flex;flex-direction:column;gap:18px;align-items:center}
-.page{position:relative;width:min(816px,100%);aspect-ratio:8.5/11;background:#fff;box-shadow:0 4px 24px #0002;padding:118px 54px 92px;overflow:hidden}
+.page{position:relative;width:min(816px,100%);aspect-ratio:8.5/11;background:#fff;box-shadow:0 4px 24px #0002;padding:168px 54px 104px;overflow:hidden}
 .page .hdr{position:absolute;top:22px;left:54px;right:54px}.page .hdr img,.page .ftr img{width:100%;display:block}
 .page .ftr{position:absolute;bottom:22px;left:54px;right:54px}
 .page .wm{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:300px;opacity:.55;pointer-events:none}
@@ -46,6 +46,8 @@ textarea{min-height:64px;resize:vertical}
 .endorse div{display:flex;gap:16px;align-items:flex-end;margin-bottom:14px}
 .endorse b{width:110px}.endorse span{flex:1;border-bottom:1px solid #888;padding-bottom:3px}
 .endorse img{height:34px;display:block}
+.page .powered{position:absolute;bottom:5px;left:0;right:0;text-align:center;font-size:10.5px;color:#8aa}
+.page .powered a{color:#8aa;text-decoration:none}
 
 @media(max-width:900px){
  main{padding:10px;gap:10px}
@@ -53,7 +55,7 @@ textarea{min-height:64px;resize:vertical}
  .tabs{width:100%}.tabs button{flex:1;padding:11px 6px}
  input,select,textarea{font-size:16px;padding:12px}
  .card{padding:13px;border-radius:12px}
- .page{padding:15% 6.5% 12%;font-size:13px}
+ .page{padding:22% 6.5% 14%;font-size:13px}
  .page .hdr{top:2.6%;left:6.5%;right:6.5%}.page .ftr{bottom:2.6%;left:6.5%;right:6.5%}
  .page h3{font-size:15px}.page .box{font-size:12.5px}.page table{font-size:11.5px}
  .page .fl{font-size:13px}.page h4{margin:12px 0 7px;font-size:13px}
@@ -102,7 +104,7 @@ textarea{min-height:64px;resize:vertical}
     <label>Tutor</label><input id="fTutor">
    </div>
    <div id="dynamicFields"></div>
-   <button class="btn" onclick="window.print()">Generate PDF</button>
+   <button class="btn" onclick="generatePDF()">Generate PDF</button>
    <p class="small">In the print window choose “Save as PDF”, paper size Letter, margins None. Everything is saved automatically on this device.</p>
    <div class="row"><button class="btn2" onclick="copyLast()">Copy last report</button>
    <button class="btn2" onclick="clearFields()">Clear comments</button></div>
@@ -125,6 +127,8 @@ textarea{min-height:64px;resize:vertical}
     <div><label>Accent colour</label><input id="sOrange" type="color"></div></div>
     <label>Default tutor</label><input id="sTutor">
     <label>Endorsed by</label><input id="sEndorser">
+    <label>Powered-by line (leave empty to hide)</label><input id="sPowered">
+    <label>Powered-by link</label><input id="sPoweredUrl">
     <label>Header image</label><input id="sHeader" type="file" accept="image/*">
     <label>Footer image</label><input id="sFooter" type="file" accept="image/*">
     <label>Signature image</label><input id="sSig" type="file" accept="image/*">
@@ -151,8 +155,7 @@ textarea{min-height:64px;resize:vertical}
     4. Tap <b>Generate PDF</b> and save/share the PDF.</p>
     <p class="small">Tip: last month's entries stay saved, so each month you only edit what changed.</p></div>
    <div class="card"><h2>Saving the PDF</h2>
-    <p><b>On phone:</b> tap Generate PDF → choose "Save as PDF" / Print → save or share to WhatsApp.<br>
-    <b>On computer:</b> choose "Save as PDF", paper size <b>Letter</b>, margins <b>None</b>, and turn off "Headers and footers" if shown.</p></div>
+    <p>Tap <b>Generate PDF</b> — a clean 2-page Letter PDF downloads directly, exactly as previewed. No print dialog, no timestamps. Then share it to WhatsApp or email from your downloads.</p></div>
    <div class="card"><h2>Where your data is stored</h2>
     <p>Everything — students, branding, sections and your report entries — is stored <b>on this device, in this browser</b>. There is no account and nothing is sent to a server, so student comments stay private. Entries save automatically; closing the tab loses nothing.</p>
     <p class="small">Because data lives on the device: switching phones or clearing browser data starts fresh. Use Settings → Export settings to back up, and Import settings on the new device to restore.</p></div>
@@ -163,7 +166,7 @@ textarea{min-height:64px;resize:vertical}
    <div class="card"><h2>Install as an app</h2>
     <p>On Android Chrome: menu (⋮) → <b>Install app / Add to Home screen</b>. On iPhone Safari: Share → <b>Add to Home Screen</b>. It then opens like an app and works offline after the first load.</p></div>
    <div class="card"><h2>If something looks wrong</h2>
-    <p>• PDF has extra blank pages → set margins to None and paper to Letter.<br>
+    <p>• PDF did not download → allow downloads for this site in your browser, then tap Generate again.<br>
     • A student is missing → add them in the Students tab.<br>
     • Branding changed → update it once in Settings; every future report uses the new one.<br>
     • Lost your settings → Import your exported backup file, or Reset to SAMIN defaults in Settings.</p></div>
@@ -173,13 +176,15 @@ textarea{min-height:64px;resize:vertical}
 </main>
 <div id="fabBar" class="noprint">
  <button id="fabPreview" onclick="togglePreview()">👁 Preview</button>
- <button id="fabGenerate" onclick="window.print()">Generate PDF</button>
+ <button id="fabGenerate" onclick="generatePDF()">Generate PDF</button>
 </div>
+<script src="vendor/html2canvas.min.js"></script>
+<script src="vendor/jspdf.umd.min.js"></script>
 <script>
 const DEFAULTS={
  org:"SAMIN INNOVATIVE HOME TUTORS",tag:"...Flexible Learning for a flexible World",
  email:"saminhometutors@yahoo.com",phones:"07059655382, 08128677560",
- teal:"#179f9b",orange:"#f26522",tutor:"Mrs Sarah A",endorser:"Mr. Yahaya",
+ teal:"#179f9b",orange:"#f26522",tutor:"Mrs Sarah A",endorser:"Mr. Yahaya",poweredBy:"Powered by ZCODE Studio · studio.zabdiel.tech",poweredUrl:"https://studio.zabdiel.tech",
  header:"assets/header.png",footer:"assets/footer.png",sig:"assets/signature.png",wm:"assets/watermark.png",
  students:[
   {name:"Aviela Gyeke Lartey",cls:"Year 11",subject:"Mathematics"},
@@ -199,7 +204,7 @@ const DEFAULTS={
   {id:"homework",section:"Behavioural Assessment",label:"Student's Behaviour Towards Homework / Assignment",page:2},
   {id:"behComment",section:"Behavioural Assessment",label:"Teacher's Overall Comment(s) on Student Behavioural Assessment",page:2}]
 };
-let cfg=JSON.parse(localStorage.getItem("saminCfg")||"null")||structuredClone(DEFAULTS);
+let cfg={...structuredClone(DEFAULTS),...(JSON.parse(localStorage.getItem("saminCfg")||"null")||{})};
 let vals=JSON.parse(localStorage.getItem("saminVals")||"{}");
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -241,7 +246,7 @@ function editStudent(i){const s=cfg.students[i];const n=prompt("Name",s.name);if
 function delStudent(i){if(confirm("Delete "+cfg.students[i].name+"?")){cfg.students.splice(i,1);vals.student=0;save();init();}}
 function renderSettings(){
  $("sOrg").value=cfg.org;$("sTag").value=cfg.tag;$("sEmail").value=cfg.email;$("sPhones").value=cfg.phones;
- $("sTeal").value=cfg.teal;$("sOrange").value=cfg.orange;$("sTutor").value=cfg.tutor;$("sEndorser").value=cfg.endorser;
+ $("sTeal").value=cfg.teal;$("sOrange").value=cfg.orange;$("sTutor").value=cfg.tutor;$("sEndorser").value=cfg.endorser;$("sPowered").value=cfg.poweredBy||"";$("sPoweredUrl").value=cfg.poweredUrl||"";
  $("fieldEditor").innerHTML=cfg.fields.map((f,i)=>`<div class="fieldrow">
   <label>Field label</label><input value="${esc(f.label)}" onchange="cfg.fields[${i}].label=this.value;save();renderFields();renderPreview()">
   <div class="row"><div><label>Section</label><input value="${esc(f.section)}" onchange="cfg.fields[${i}].section=this.value;save();renderFields();renderPreview()"></div>
@@ -266,7 +271,7 @@ function pageFields(p){
 function renderPreview(){
  const s=cfg.students[vals.student||0]||{name:""};
  const hdr=`<div class="hdr"><img src="${cfg.header}"></div><img class="wm" src="${cfg.wm}">`;
- const ftr=`<div class="ftr"><img src="${cfg.footer}"></div>`;
+ const ftr=`<div class="ftr"><img src="${cfg.footer}"></div>`+(cfg.poweredBy?`<div class="powered"><a href="${esc(cfg.poweredUrl||'#')}">${esc(cfg.poweredBy)}</a></div>`:"");
  $("preview").innerHTML=`
  <div class="page">${hdr}
   <h3>STUDENT'S MONTHLY REPORT</h3><div class="sub">For the month of ${esc(vals.month)}</div>
@@ -281,6 +286,29 @@ function renderPreview(){
   </div>${ftr}</div>`;
  document.title=(s.name||"Student")+" - "+vals.month+" Report";
 }
+
+async function generatePDF(){
+ const btns=document.querySelectorAll('#fabGenerate,.btn');
+ btns.forEach(b=>b.textContent='Generating…');
+ try{
+  if(!window.html2canvas||!window.jspdf)throw new Error('libs');
+  const wasPreview=document.body.classList.contains('preview-mode');
+  document.body.classList.add('preview-mode');
+  const pages=document.querySelectorAll('.page');
+  const {jsPDF}=window.jspdf;
+  const pdf=new jsPDF({unit:'in',format:'letter',orientation:'portrait'});
+  for(let i=0;i<pages.length;i++){
+   const canvas=await html2canvas(pages[i],{scale:2,useCORS:true,backgroundColor:'#ffffff'});
+   if(i>0)pdf.addPage('letter','portrait');
+   pdf.addImage(canvas.toDataURL('image/jpeg',0.92),'JPEG',0,0,8.5,11);
+   if(cfg.poweredBy&&cfg.poweredUrl)pdf.link(2.75,10.72,3,0.22,{url:cfg.poweredUrl});
+  }
+  if(!wasPreview&&window.innerWidth<=900)document.body.classList.remove('preview-mode');
+  const s=cfg.students[vals.student||0]||{name:'Student'};
+  pdf.save(s.name+' - '+vals.month+' Report.pdf');
+ }catch(e){window.print();}
+ btns.forEach(b=>b.textContent='Generate PDF');
+}
 function clearFields(){cfg.fields.forEach(f=>vals[f.id]="");save();renderFields();renderPreview();}
 function copyLast(){alert("Your last entries are already kept — pick the student, change the month, and edit only what changed.");}
 function exportCfg(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(cfg,null,2)],{type:"application/json"}));
@@ -288,7 +316,7 @@ function exportCfg(){const a=document.createElement("a");a.href=URL.createObject
 function resetAll(){if(confirm("Reset branding, students and fields to SAMIN defaults?")){cfg=structuredClone(DEFAULTS);save();init();}}
 ["fClass","fSubject","fMonth","fDate","fTutor"].forEach(id=>$(id).addEventListener("input",e=>{
  vals[{fClass:"cls",fSubject:"subject",fMonth:"month",fDate:"date",fTutor:"tutor"}[id]]=e.target.value;save();renderPreview();}));
-[["sOrg","org"],["sTag","tag"],["sEmail","email"],["sPhones","phones"],["sTeal","teal"],["sOrange","orange"],["sTutor","tutor"],["sEndorser","endorser"]]
+[["sOrg","org"],["sTag","tag"],["sEmail","email"],["sPhones","phones"],["sTeal","teal"],["sOrange","orange"],["sTutor","tutor"],["sEndorser","endorser"],["sPowered","poweredBy"],["sPoweredUrl","poweredUrl"]]
  .forEach(([id,key])=>$(id).addEventListener("input",e=>{cfg[key]=e.target.value;save();init();}));
 [["sHeader","header"],["sFooter","footer"],["sSig","sig"],["sWm","wm"]].forEach(([id,key])=>{
  $(id).addEventListener("change",e=>{const file=e.target.files[0];if(!file)return;
