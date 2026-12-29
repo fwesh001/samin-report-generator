@@ -61,6 +61,18 @@ textarea{min-height:64px;resize:vertical}
  .endorse{margin:20px 4px 0 18px;font-size:13px}
  .btn{position:sticky;bottom:10px;z-index:5;box-shadow:0 6px 18px #0003;padding:16px}
 }
+
+#fabBar{display:none}
+@media(max-width:900px){
+ .btn{position:static}
+ body{padding-bottom:84px}
+ #fabBar{display:flex;gap:10px;position:fixed;left:10px;right:10px;bottom:10px;z-index:20}
+ #fabBar button{flex:1;border:0;border-radius:13px;padding:16px 10px;font-weight:800;font-size:15px;box-shadow:0 8px 22px #0004;cursor:pointer}
+ #fabPreview{background:#fff;color:var(--teal-d);border:2px solid var(--teal)!important}
+ #fabGenerate{background:var(--orange);color:#fff;flex:1.4!important}
+ body.preview-mode main>section:first-child{display:none}
+ body:not(.preview-mode) .pages{display:none}
+}
 @media print{
  body{background:#fff}header.app,.noprint{display:none!important}
  main{display:block;padding:0}.pages{gap:0}
@@ -159,6 +171,10 @@ textarea{min-height:64px;resize:vertical}
  </section>
  <section class="pages" id="preview"></section>
 </main>
+<div id="fabBar" class="noprint">
+ <button id="fabPreview" onclick="togglePreview()">👁 Preview</button>
+ <button id="fabGenerate" onclick="window.print()">Generate PDF</button>
+</div>
 <script>
 const DEFAULTS={
  org:"SAMIN INNOVATIVE HOME TUTORS",tag:"...Flexible Learning for a flexible World",
@@ -188,7 +204,10 @@ let vals=JSON.parse(localStorage.getItem("saminVals")||"{}");
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function save(){localStorage.setItem("saminCfg",JSON.stringify(cfg));localStorage.setItem("saminVals",JSON.stringify(vals));}
-function showTab(t){["report","students","settings","help"].forEach(x=>{$("pane-"+x).classList.toggle("hidden",x!==t);$("tab"+x[0].toUpperCase()+x.slice(1)).classList.toggle("on",x===t);});}
+function togglePreview(){document.body.classList.toggle('preview-mode');
+ $("fabPreview").textContent=document.body.classList.contains('preview-mode')?'✏️ Edit':'👁 Preview';
+ window.scrollTo({top:0,behavior:'smooth'});}
+function showTab(t){document.body.classList.remove('preview-mode');const fp=$("fabPreview");if(fp)fp.textContent='👁 Preview';["report","students","settings","help"].forEach(x=>{$("pane-"+x).classList.toggle("hidden",x!==t);$("tab"+x[0].toUpperCase()+x.slice(1)).classList.toggle("on",x===t);});}
 function monthNow(){return new Date().toLocaleString("en-GB",{month:"long",year:"numeric"});}
 function init(){
  $("appTitle").textContent=cfg.org;
