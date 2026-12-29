@@ -42,6 +42,21 @@ textarea{min-height:64px;resize:vertical}
 .endorse div{display:flex;gap:16px;align-items:flex-end;margin-bottom:14px}
 .endorse b{width:110px}.endorse span{flex:1;border-bottom:1px solid #888;padding-bottom:3px}
 .endorse img{height:34px;display:block}
+
+@media(max-width:900px){
+ main{padding:10px;gap:10px}
+ header.app{padding:12px}header.app h1{font-size:17px}
+ .tabs{width:100%}.tabs button{flex:1;padding:11px 6px}
+ input,select,textarea{font-size:16px;padding:12px}
+ .card{padding:13px;border-radius:12px}
+ .page{padding:15% 6.5% 12%;font-size:13px}
+ .page .hdr{top:2.6%;left:6.5%;right:6.5%}.page .ftr{bottom:2.6%;left:6.5%;right:6.5%}
+ .page h3{font-size:15px}.page .box{font-size:12.5px}.page table{font-size:11.5px}
+ .page .fl{font-size:13px}.page h4{margin:12px 0 7px;font-size:13px}
+ .page .wm{width:42%}
+ .endorse{margin:20px 4px 0 18px;font-size:13px}
+ .btn{position:sticky;bottom:10px;z-index:5;box-shadow:0 6px 18px #0003;padding:16px}
+}
 @media print{
  body{background:#fff}header.app,.noprint{display:none!important}
  main{display:block;padding:0}.pages{gap:0}
