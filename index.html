@@ -66,12 +66,8 @@ textarea{min-height:64px;resize:vertical}
  .tabs{width:100%}.tabs button{flex:1;padding:11px 6px}
  input,select,textarea{font-size:16px;padding:12px}
  .card{padding:13px;border-radius:12px}
- .page{padding:22% 6.5% 14%;font-size:13px}
- .page .hdr{top:2.6%;left:6.5%;right:6.5%}.page .ftr{bottom:2.6%;left:6.5%;right:6.5%}
- .page h3{font-size:15px}.page .box{font-size:12.5px}.page table{font-size:11.5px}
- .page .fl{font-size:13px}.page h4{margin:12px 0 7px;font-size:13px}
- .page .wm{width:42%}
- .endorse{margin:20px 4px 0 18px;font-size:13px}
+ .page{width:816px;height:1056px;aspect-ratio:auto;flex:none;transform-origin:top left}
+ .pageWrap{width:100%;overflow:hidden}
  .btn{position:sticky;bottom:10px;z-index:5;box-shadow:0 6px 18px #0003;padding:16px}
 }
 
@@ -289,17 +285,18 @@ function renderPreview(){
  const hdr=`<div class="hdr"><img src="${cfg.header}"></div><img class="wm" src="${cfg.wm}">`;
  const ftr=`<div class="ftr"><img src="${cfg.footer}"></div>`+(cfg.poweredBy?`<div class="powered"><a href="${esc(cfg.poweredUrl||'#')}">✦ ${esc(cfg.poweredBy).replace('ZCODE Studio','<b>ZCODE Studio</b>')} ✦</a></div>`:"");
  $("preview").innerHTML=`
- <div class="page">${hdr}
+ <div class="pageWrap"><div class="page">${hdr}
   <h3>STUDENT'S MONTHLY REPORT</h3><div class="sub">For the month of ${esc(vals.month)}</div>
   <table><tr><td class="k">Student's Name</td><td>${esc(s.name)}</td><td class="k">Subject</td><td>${esc(vals.subject)}</td></tr>
   <tr><td class="k">Student's Class</td><td>${esc(vals.cls)}</td><td class="k">Tutor</td><td>${esc(vals.tutor)}</td></tr></table>
-  <div class="date">Date: ${dateLong()}</div>${pageFields(1)}${ftr}</div>
- <div class="page">${hdr}${pageFields(2)}
+  <div class="date">Date: ${dateLong()}</div>${pageFields(1)}${ftr}</div></div>
+ <div class="pageWrap"><div class="page">${hdr}${pageFields(2)}
   <div class="endorse">
    <div><b>Endorsed by:</b><span>${esc(cfg.endorser)}</span></div>
    <div><b>Signature:</b><span><img src="${cfg.sig}"></span></div>
    <div><b>Date:</b><span>${dateShort()}</span></div>
-  </div>${ftr}</div>`;
+  </div>${ftr}</div></div>`;
+ fitPreview();
  document.title=(s.name||"Student")+" - "+vals.month+" Report";
 }
 
@@ -327,6 +324,17 @@ async function generatePDF(){
  }catch(e){window.print();}
  btns.forEach(b=>b.textContent='Generate PDF');
 }
+
+function fitPreview(){
+ document.querySelectorAll('.pageWrap').forEach(w=>{
+  const pg=w.querySelector('.page');if(!pg)return;
+  if(window.innerWidth<=900){
+   const sc=(Math.min(window.innerWidth,900)-20)/816;
+   pg.style.transform='scale('+sc+')';w.style.height=(1056*sc)+'px';
+  }else{pg.style.transform='';w.style.height='';}
+ });
+}
+window.addEventListener('resize',fitPreview);
 function clearFields(){cfg.fields.forEach(f=>vals[f.id]="");save();renderFields();renderPreview();}
 function copyLast(){alert("Your last entries are already kept — pick the student, change the month, and edit only what changed.");}
 function exportCfg(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(cfg,null,2)],{type:"application/json"}));
